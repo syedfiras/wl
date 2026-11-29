@@ -1,0 +1,71 @@
+import java.net.*;
+import java.io.*;
+
+public class UDPChat
+{
+    public static void main(String args[]) throws Exception
+    {
+        int myPort = Integer.parseInt(args[0]);
+        InetAddress peerIP = InetAddress.getByName(args[1]);
+        int peerPort = Integer.parseInt(args[2]);
+
+        final DatagramSocket socket = new DatagramSocket(myPort);
+        BufferedReader br = new BufferedReader(
+            new InputStreamReader(System.in));
+
+        System.out.println("UDP Chat Started...");
+        System.out.println("Type messages (exit to quit):");
+
+        // Receiving messages continuously
+        Thread receiver = new Thread(new Runnable()
+        {
+            public void run()
+            {
+                try
+                {
+                    while (true)
+                    {
+                        byte[] buffer = new byte[1024];
+                        DatagramPacket packet =
+                            new DatagramPacket(buffer, buffer.length);
+
+                        socket.receive(packet);
+
+                        String msg = new String(
+                            packet.getData(), 0, packet.getLength());
+
+                        System.out.println("\nFriend: " + msg);
+
+                        if (msg.equalsIgnoreCase("exit"))
+                            break;
+                    }
+                }
+                catch (Exception e)
+                {
+                    System.out.println("Receiver closed.");
+                }
+            }
+        });
+
+        receiver.start();
+
+        // Sending messages continuously
+        while (true)
+        {
+            String msg = br.readLine();
+
+            byte[] data = msg.getBytes();
+
+            DatagramPacket packet = new DatagramPacket(
+                data, data.length, peerIP, peerPort);
+
+            socket.send(packet);
+
+            if (msg.equalsIgnoreCase("exit"))
+                break;
+        }
+
+        socket.close();
+        br.close();
+    }
+}
