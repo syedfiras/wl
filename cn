@@ -1,7 +1,7 @@
 #Create Simulator
 set ns [new Simulator]
 
-#Use colors to differentiate the traffics
+#Use colors to differentiate the  traffics
 $ns color 1 Blue
 $ns color 2 Red
 
